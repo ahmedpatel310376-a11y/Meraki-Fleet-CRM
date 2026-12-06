@@ -1,0 +1,10 @@
+-- Run ONCE in the SQL editor after deploying process-automation. Replace the two <placeholders>.
+-- Requires the pg_cron and pg_net extensions (Dashboard → Database → Extensions).
+-- Do NOT commit a filled-in copy of this file.
+select cron.schedule(
+  'comm-process-automation', '0 * * * *',   -- hourly; the function only acts when the hour equals a rule's send_hour (IST)
+  $$ select net.http_post(
+       url := 'https://<PROJECT-REF>.supabase.co/functions/v1/process-automation',
+       headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','<CRON_SECRET>'),
+       body := '{}'::jsonb) $$
+);
